@@ -1,6 +1,5 @@
 import json
 import os
-import uuid
 from fastapi import HTTPException
 from typing import Optional
 
