@@ -1,10 +1,10 @@
 from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from pydantic import BaseModel
+from typing import Optional
 from passlib.context import CryptContext
 from jose import JWTError, jwt
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 import json
 import os
 
@@ -111,7 +111,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> Student:
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username = payload.get("sub")
+        username: Optional[str] = payload.get("sub")
         if username is None:
             raise credentials_exception
     except JWTError:
@@ -153,5 +153,5 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
 
 @app.get("/grades/")
 async def get_grades(current_user: Student = Depends(get_current_user)):
-    return {"grades": [grade.dict() for grade in current_user.grades]}
+    return {"grades": [grade.model_dump() for grade in current_user.grades]}
 
