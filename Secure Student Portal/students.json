@@ -1,0 +1,44 @@
+{
+  "student1": {
+    "username": "student1",
+    "hashed_password": "$2b$12$jBKK4YGaphfcKbjeNEtfHeFADkMPXBr6AoLfPBEz7xfzcxR8pOGQ2",
+    "grades": [
+      {
+        "subject": "Math",
+        "grade": 90.5,
+        "term": "Fall 2023"
+      },
+      {
+        "subject": "Science",
+        "grade": 85.0,
+        "term": "Fall 2023"
+      }
+    ]
+  },
+  "student2": {
+    "username": "student2",
+    "hashed_password": "$2b$12$dH/FHTi/2f9lwGono89s5ujdNHrEfXhFbA1A8pNlBEFkM2v0ZHoA6",
+    "grades": []
+  },
+  "student3": {
+    "username": "student3",
+    "hashed_password": "$2b$12$nl3VUNRI44fXEUF7pVVA6Okp4.mzHL4IoulGcCagHiWsF.baEwu0a",
+    "grades": [
+      {
+        "subject": "Math",
+        "grade": 90.5,
+        "term": "Fall 2023"
+      },
+      {
+        "subject": "Science",
+        "grade": 85.0,
+        "term": "Fall 2023"
+      }
+    ]
+  },
+  "student4": {
+    "username": "student4",
+    "hashed_password": "$2b$12$jcw5ZgOwSdeFKb6y7TWLqu8p6jf/Qx/tFRRLJ9zQnUBx4t2gDEAPO",
+    "grades": []
+  }
+}
