@@ -1,0 +1,12 @@
+{
+  "admin1": {
+    "username": "admin1",
+    "hashed_password": "$2b$12$BsCo64k7WEudcrpgGslw5O3ILyR9jgxw7a/DbfDcLSKNQvCnr7PEa",
+    "role": "admin"
+  },
+  "customer1": {
+    "username": "customer1",
+    "hashed_password": "$2b$12$SCsVCzcx6mzG6k1f6PdafO/0gi6T3VRe7raVhM/bmb4IxXXu.AaCW",
+    "role": "customer"
+  }
+}
