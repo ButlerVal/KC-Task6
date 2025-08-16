@@ -1,68 +1,157 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
+from pydantic import BaseModel
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+import json
+import os
 
-from auth import hash_password, verify_password, create_access_token, get_current_username
-from handler import create_student, verify_credentials, get_grades
+# Security constants
+SECRET_KEY = "your-secret-key"  # Change this in production
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-from typing import List, Optional, Dict
-from pydantic import BaseModel, Field
+app = FastAPI()
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
-from datetime import timedelta
+# Pydantic models
+class GradeItem(BaseModel):
+    subject: str
+    grade: float
+    term: str
 
-app = FastAPI(title="Secure Student Portal API")
+class StudentRegister(BaseModel):
+    username: str
+    password: str
+    grades: list[GradeItem] = []  # Added grades to registration
 
-# Allow CORS (all origins for dev)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-class RegisterIn(BaseModel):
-    username: str = Field(..., min_length=3, max_length=64)
-    password: str = Field(..., min_length=6, max_length=128)
-    grades: Optional[List[Dict[str, str]]] = None
+class Student(BaseModel):
+    username: str
+    hashed_password: str
+    grades: list[GradeItem] = []
 
 class Token(BaseModel):
     access_token: str
     token_type: str
 
-class GradesOut(BaseModel):
-    username: str
-    grades: Optional[List[Dict[str, str]]] = None
-
-@app.post("/register/", status_code=201)
-async def register(payload: RegisterIn):
-    hpw = hash_password(payload.password)
+# File operations with error handling
+def read_students() -> dict[str, Student]:
     try:
-        create_student(username=payload.username, hashed_password=hpw, grades=payload.grades or [])
-    except HTTPException:
-        raise
-    return {"username": payload.username}
+        if not os.path.exists("students.json"):
+            return {}
+        with open("students.json", "r") as file:
+            data = json.load(file)
+            students = {}
+            for username, student_data in data.items():
+                # Handle both new and old formats
+                if "grades" in student_data:
+                    grades = [GradeItem(**grade) for grade in student_data["grades"]]
+                else:
+                    grades = []
+                
+                students[username] = Student(
+                    username=username,
+                    hashed_password=student_data["hashed_password"],
+                    grades=grades
+                )
+            return students
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Error reading student data: {str(e)}"
+        )
 
+def write_students(students: dict[str, Student]):
+    try:
+        with open("students.json", "w") as file:
+            json_data = {}
+            for username, student in students.items():
+                json_data[username] = {
+                    "username": student.username,
+                    "hashed_password": student.hashed_password,
+                    "grades": [grade.dict() for grade in student.grades]
+                }
+            json.dump(json_data, file, indent=2)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Error saving student data: {str(e)}"
+        )
+
+# Authentication utilities
+def verify_password(plain_pwd, hashed_pwd):
+    return pwd_context.verify(plain_pwd, hashed_pwd)
+
+def get_password_hash(password):
+    return pwd_context.hash(password)
+
+def authenticate_user(username: str, password: str) -> Optional[Student]:
+    students = read_students()
+    if username not in students:
+        return None
+    student = students[username]
+    if not verify_password(password, student.hashed_password):
+        return None
+    return student
+
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+async def get_current_user(token: str = Depends(oauth2_scheme)) -> Student:
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid authentication credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username = payload.get("sub")
+        if username is None:
+            raise credentials_exception
+    except JWTError:
+        raise credentials_exception
+    
+    students = read_students()
+    if username not in students:
+        raise credentials_exception
+    return students[username]
+
+# API endpoints
+@app.post("/register/", status_code=status.HTTP_201_CREATED)
+async def register(student: StudentRegister):
+    students = read_students()
+    if student.username in students:
+        raise HTTPException(status_code=400, detail="Username already exists")
+    
+    hashed_password = get_password_hash(student.password)
+    new_student = Student(
+        username=student.username,
+        hashed_password=hashed_password,
+        grades=student.grades  # Store provided grades
+    )
+    students[student.username] = new_student
+    write_students(students)
+    return {"message": "Student registered successfully"}
 
 @app.post("/login/", response_model=Token)
 async def login(form_data: OAuth2PasswordRequestForm = Depends()):
-    ok, _student = verify_credentials(form_data.username, form_data.password, verify_password)
-    if not ok:
+    user = authenticate_user(form_data.username, form_data.password)
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    token = create_access_token({"sub": form_data.username}, expires_delta=timedelta(minutes=60))
-    return {"access_token": token, "token_type": "bearer"}
+    access_token = create_access_token(data={"sub": user.username})
+    return {"access_token": access_token, "token_type": "bearer"}
 
-@app.get("/grades/", response_model=GradesOut)
-async def read_grades(username: str = Depends(get_current_username)):
-    grades = get_grades(username)
-    return {"username": username, "grades": grades}
+@app.get("/grades/")
+async def get_grades(current_user: Student = Depends(get_current_user)):
+    return {"grades": [grade.dict() for grade in current_user.grades]}
 
-
-@app.get("/health")
-async def health():
-    return {"status": "ok"}    
