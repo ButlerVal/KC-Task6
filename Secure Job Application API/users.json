@@ -1,0 +1,10 @@
+{
+  "user1": {
+    "username": "user1",
+    "hashed_password": "$2b$12$gcVR/cp2E.rwn0OABlh2m.XvaWY8AjeRpGGUIq70bLv6IJHbxuIDm"
+  },
+  "user2": {
+    "username": "user2",
+    "hashed_password": "$2b$12$kTlsZBomNtEQQc.yzhZEd.nJjTvZ2CwEqIIhM9KKfxrA2KXVnbGI6"
+  }
+}

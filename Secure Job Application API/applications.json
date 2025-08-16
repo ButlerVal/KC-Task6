@@ -1,0 +1,41 @@
+{
+  "user1": [
+    {
+      "job_title": "Frontend Dev",
+      "company": "Company A",
+      "date_applied": "2023-06-01",
+      "status": "open",
+      "id": "0614bb84-8e51-4fb6-8282-41fa01a4015b"
+    },
+    {
+      "job_title": "Backend Dev",
+      "company": "Company B",
+      "date_applied": "2023-06-05",
+      "status": "open",
+      "id": "7a95271c-0013-4f57-91fb-3eafe373b1f5"
+    },
+    {
+      "job_title": "Fullstack Dev",
+      "company": "Company C",
+      "date_applied": "2023-06-10",
+      "status": "closed",
+      "id": "b85f1b19-f59e-49df-9d2f-6201a4cf5139"
+    }
+  ],
+  "user2": [
+    {
+      "job_title": "Data Scientist",
+      "company": "Company X",
+      "date_applied": "2023-06-02",
+      "status": "open",
+      "id": "492a6f30-3bc0-400f-8c91-fab3396dd7a4"
+    },
+    {
+      "job_title": "ML Engineer",
+      "company": "Company Y",
+      "date_applied": "2023-06-08",
+      "status": "closed",
+      "id": "27cc7fc2-4411-4c99-bb23-f3e88d8279b2"
+    }
+  ]
+}
