@@ -46,6 +46,7 @@ def add_application(username: str, application: dict):
     user_apps.append(application)
     applications[username] = user_apps
     write_applications(applications)
+
 def get_user_applications(username: str, status_filter: Optional[str] = None):
     applications = read_applications()
     user_apps = applications.get(username, [])
@@ -53,5 +54,4 @@ def get_user_applications(username: str, status_filter: Optional[str] = None):
     if status_filter:
         return [app for app in user_apps if app["status"].lower() == status_filter.lower()]
     
-    return user_apps
     return user_apps
