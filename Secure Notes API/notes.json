@@ -1,0 +1,16 @@
+{
+  "note_user": [
+    {
+      "title": "First Note",
+      "content": "This is my first note",
+      "id": "02421ae2-1054-4fb0-8518-de879020468f",
+      "date": "2025-08-16T18:50:05.342492+00:00"
+    },
+    {
+      "title": "Important Note",
+      "content": "This is very important",
+      "id": "a532c4d2-a98c-4b20-93e8-a22914dc6353",
+      "date": "2025-08-16T18:50:05.505032+00:00"
+    }
+  ]
+}
