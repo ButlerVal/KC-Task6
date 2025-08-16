@@ -4,7 +4,7 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from datetime import datetime, timedelta, timezone
-from main import get_user, UserInDB
+from utils import get_user, UserInDB
 
 # Security constants
 SECRET_KEY = "your-secret-key-for-shopping"
