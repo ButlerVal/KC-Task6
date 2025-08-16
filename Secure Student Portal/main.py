@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .auth import hash_password, verify_password, create_access_token, get_current_username
-from .handler import create_student, verify_credentials, get_grades
+from auth import hash_password, verify_password, create_access_token, get_current_username
+from handler import create_student, verify_credentials, get_grades
 
-from typing import List, Optional
+from typing import List, Optional, Dict
 from pydantic import BaseModel, Field
 
 from fastapi import Depends, HTTPException, status
@@ -25,7 +25,7 @@ app.add_middleware(
 class RegisterIn(BaseModel):
     username: str = Field(..., min_length=3, max_length=64)
     password: str = Field(..., min_length=6, max_length=128)
-    grades: Optional[List[str]] = Field(default_factory=list)
+    grades: Optional[List[Dict[str, str]]] = None
 
 class Token(BaseModel):
     access_token: str
@@ -33,7 +33,7 @@ class Token(BaseModel):
 
 class GradesOut(BaseModel):
     username: str
-    grades: List[str]
+    grades: Optional[List[Dict[str, str]]] = None
 
 @app.post("/register/", status_code=201)
 async def register(payload: RegisterIn):
